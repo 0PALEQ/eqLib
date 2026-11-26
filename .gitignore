@@ -20,6 +20,7 @@ hs_err_pid*
 
 # Common working directory
 run/
+logs/
 
 # Generated local Maven publications
 maven/

@@ -85,3 +85,8 @@ if (project != rootProject) {
 }
 
 apply from: project.file('../../shared/gradle/adapter-sources.gradle')
+
+tasks.register('testFurnitureShape', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.cookiecraftmods.eqlib.block.FurnitureShapeRegression'
+}

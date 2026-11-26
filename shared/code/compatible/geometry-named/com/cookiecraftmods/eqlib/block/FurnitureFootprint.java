@@ -106,7 +106,10 @@ public final class FurnitureFootprint {
 
     public static boolean validPart(BlockGetter level, BlockPos cell, BlockState part) {
         BlockPos parent = FurniturePartBlock.parentPos(part, cell);
-        BlockState state = level.getBlockState(parent);
+        return validPart(level, cell, parent, level.getBlockState(parent));
+    }
+
+    private static boolean validPart(BlockGetter level, BlockPos cell, BlockPos parent, BlockState state) {
         return (state.getBlock() instanceof MulticellFurniture || PrecisePlacement.active(level, parent))
                 && !localShape(fullShape(state, level, parent), cell.subtract(parent)).isEmpty();
     }
@@ -120,9 +123,11 @@ public final class FurnitureFootprint {
     }
 
     private static VoxelShape partShape(BlockGetter level, BlockPos cell, BlockState part, boolean collision) {
-        if (!validPart(level, cell, part)) return Shapes.empty();
+        // The light engine may ask while the owning chunk is still being prepared.
+        if (!(level instanceof FurnitureShapeView)) level = new FurnitureShapeView(level);
         BlockPos parent = FurniturePartBlock.parentPos(part, cell);
         BlockState owner = level.getBlockState(parent);
+        if (!validPart(level, cell, parent, owner)) return Shapes.empty();
         VoxelShape shape = localShape(partSourceShape(owner, level, parent, collision), cell.subtract(parent));
         for (BlockPos other : new BlockPos[]{parent.above(), parent.below()}) {
             BlockState neighbor = level.getBlockState(other);
