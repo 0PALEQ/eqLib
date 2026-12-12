@@ -43,7 +43,7 @@ def compile_bootstrap():
         ('fabric',8,[artifact('net.fabricmc','fabric-loader','0.16.14'),artifact('org.spongepowered','mixin','0.8.5')]),
         ('forge-legacy',8,[artifact('net.minecraftforge','forgespi','3.2.0'),legacy]),
         ('forge-modern',17,[artifact('net.minecraftforge','forgespi','6.0.0'),artifact('net.minecraftforge','fmlloader','1.19.2-43.5.2'),artifact('cpw.mods','securejarhandler','2.1.4')]),
-        ('neoforge',17,[artifact('net.neoforged.fancymodloader','loader','4.0.44')]),
+        ('neoforge',17,[artifact('net.neoforged.fancymodloader','loader','4.0.41')]),
     ]
     for group,release,first in groups:
         source=list((ROOT/'bootstrap'/group).rglob('*.java'))

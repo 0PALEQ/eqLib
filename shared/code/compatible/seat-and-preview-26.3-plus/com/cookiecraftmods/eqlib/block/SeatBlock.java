@@ -60,6 +60,14 @@ public final class SeatBlock {
 	private SeatBlock() {
 	}
 
+    public static void setSeatHeight(Block block, double seatHeight) {
+        setSeatHeight(BuiltInRegistries.BLOCK.getKey(block), seatHeight);
+    }
+
+    public static void setSeatHeightPixels(Block block, double seatHeightPixels) {
+        setSeatHeight(block, seatHeightPixels / 16.0D);
+    }
+
 	public static void setSeatHeight(Identifier block, double seatHeight) {
 		if (!Double.isFinite(seatHeight)) throw new IllegalArgumentException("Seat height must be finite");
 		SEAT_HEIGHTS.put(block, seatHeight);

@@ -9,6 +9,7 @@
     "PlacementEntityMixin",
     "DecorationDynamicShapeMixin",
     "PlacementPersistenceMixin",
+    "PlacementUpdateTagMixin",
     "DecorationPlacementItemMixin",
     "DecorationPlacementShapeMixin",
     "SeatLifecycleMixin"

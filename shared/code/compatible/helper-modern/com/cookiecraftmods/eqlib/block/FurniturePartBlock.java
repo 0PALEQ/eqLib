@@ -36,7 +36,7 @@ public class FurniturePartBlock extends Block implements SimpleWaterloggedBlock 
     public static BlockState forOffset(BlockPos offset, BlockState replaced, Block owner) {
         return com.cookiecraftmods.eqlib.api.FurnitureApi.helper(owner).defaultBlockState()
                 .setValue(EXTENDED, true).setValue(X, offset.getX() + 4).setValue(Y, offset.getY() + 4).setValue(Z, offset.getZ() + 4)
-                .setValue(WATERLOGGED, replaced.getFluidState().getType() == Fluids.WATER);
+                .setValue(WATERLOGGED, replaced.getFluidState().getType() == Fluids.WATER && replaced.getFluidState().isSource());
     }
 
     public static BlockPos parentPos(BlockState state, BlockPos pos) {
@@ -88,7 +88,7 @@ public class FurniturePartBlock extends Block implements SimpleWaterloggedBlock 
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.defaultFluidState() : super.getFluidState(state);
     }
 
     @Override

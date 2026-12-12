@@ -38,6 +38,14 @@ public final class UniversalServerTest implements ModInitializer {
         if (!condition) throw new AssertionError(message);
     }
 
+    private static boolean isInvulnerable(ArmorStand seat) throws ReflectiveOperationException {
+        try {
+            return (boolean) ArmorStand.class.getMethod("isPermanentlyInvulnerable").invoke(seat);
+        } catch (NoSuchMethodException legacy) {
+            return (boolean) ArmorStand.class.getMethod("isInvulnerable").invoke(seat);
+        }
+    }
+
     @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             try {
@@ -77,6 +85,8 @@ public final class UniversalServerTest implements ModInitializer {
                         var tag=entity.saveWithoutMetadata(level.registryAccess());
                         require(tag.getBooleanOr("mdm_precise",false),"Offset not saved: "+block);
                         require(entity.getUpdatePacket()!=null,"No offset update packet: "+block);
+                        require(entity.getUpdateTag(level.registryAccess()).getBooleanOr("mdm_precise", false),
+                                "Offset missing from update tag: " + block);
                         require(PrecisePlacement.fullShape(plan.state(),level,plan.pos(),false)!=null,"Missing shifted shape");
                         FurnitureFootprint.removeParts(level,plan.pos(),plan.state());
                         level.removeBlock(plan.pos(),false);
@@ -91,9 +101,7 @@ public final class UniversalServerTest implements ModInitializer {
                 require(SeatBlock.use(chair.defaultBlockState(),level,pos,player).consumesAction(),"Seat interaction failed");
                 require(player.getVehicle() instanceof ArmorStand,"Seat mount not created");
                 var seat=(ArmorStand)player.getVehicle();
-                String getter=net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft").orElseThrow()
-                        .getMetadata().getVersion().getFriendlyString().equals("26.3") ? "isPermanentlyInvulnerable" : "isInvulnerable";
-                require((boolean)seat.getClass().getMethod(getter).invoke(seat),"Seat is vulnerable");
+                require(isInvulnerable(seat), "Seat is vulnerable");
                 player.stopRiding();
                 seat.tick();
                 require(seat.isRemoved(),"Dismounted seat was not cleaned up automatically");

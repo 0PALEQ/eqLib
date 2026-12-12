@@ -9,8 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -30,12 +28,6 @@ public abstract class PlacementPersistenceMixin {
         tag.putDouble("mdm_offset_x", offset.x);
         tag.putDouble("mdm_offset_y", offset.y);
         tag.putDouble("mdm_offset_z", offset.z);
-    }
-    @Inject(method = "getUpdateTag", at = @At("HEAD"), cancellable = true)
-    private void mdm$syncTag(HolderLookup.Provider lookup, CallbackInfoReturnable<CompoundTag> callback) {
-        if (((PlacementOffsetAccess) this).mdm$getPlacementOffset() != null) {
-            callback.setReturnValue(((BlockEntity)(Object)this).saveWithoutMetadata(lookup));
-        }
     }
     @Inject(method = "getUpdatePacket", at = @At("HEAD"), cancellable = true)
     private void mdm$syncPacket(CallbackInfoReturnable<ClientboundBlockEntityDataPacket> callback) {

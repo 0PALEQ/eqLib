@@ -1,8 +1,10 @@
-// Apply to a Modern Decorations Fabric 26.2 or 26.3 build with -I.
+// Apply to a Modern Decorations Fabric 26.2, 26.3, or 26.4 build with -I.
 gradle.projectsEvaluated {
     def consumer=gradle.rootProject
     if (consumer.findProperty('archives_base_name') == 'eqlib') return
-    def libraryRoot = new File(consumer.projectDir, '../../../../Sound Features/versions/opaleqsLibrary')
+    def libraryRoot = consumer.file(consumer.providers.gradleProperty('eqlibDir')
+            .orElse(consumer.providers.environmentVariable('EQLIB_DIR'))
+            .getOrElse('../../../../opaleqsLibrary'))
     def fixture=consumer.layout.buildDirectory.dir('universal-runtime-mod')
     def runDir=consumer.layout.buildDirectory.dir('universal-runtime-run')
     def prepare=consumer.tasks.register('prepareUniversalRuntime', JavaCompile) {
