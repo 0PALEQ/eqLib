@@ -16,7 +16,9 @@ The selected payload is combined with the neutral core in a hash-addressed `.eql
 
 Production adapters retain the mappings and reobfuscation of their individual loader builds. Development adapters retain named mappings. The bootstrap detects the environment; Forge development runs explicitly set `eqlib.development=true`. This property belongs in development runs only. Both sets are inside the same runtime download, so consumers do not need a separate development runtime.
 
-Fabric 26.2 and 26.3 reuse one payload. Its cached seating compatibility handle resolves the invulnerability method available in the running game. NeoForge 26.3 has a dedicated adapter built against NeoForge 26.3.0.119 and publishes the `dev-neoforge_26.3` development classifier. Minecraft 26.4 uses separate Fabric and NeoForge adapters and API classifiers.
+Fabric 26.2 and 26.3 reuse one payload. Its cached seating compatibility handle resolves the invulnerability method available in the running game. NeoForge 26.3 has a dedicated adapter built against NeoForge 26.3.0.119 and publishes the `dev-neoforge_26.3` development classifier.
+
+Minecraft 26.4 and 26.4.1 share one adapter per loader. Both `versions/fabric_26.4-26.4.1` and `versions/neoforge_26.4-26.4.1` compile against 26.4. The pairs in `tools/project_paths.py` map each supported game version to the corresponding adapter. For example, `python tools/build_matrix.py build --target fabric_26.4.1` builds the shared Fabric adapter. Test each game version separately.
 
 ## Build and publish
 
@@ -39,7 +41,7 @@ python tools/assemble_universal.py --publish
 
 The output is `dist/eqlib-<mod_version>.jar`. The filename follows `mod_version` in the root `gradle.properties`. Publication writes a main universal runtime and development API classifiers to the checkout's local `maven/` repository. Internal adapters are build inputs, not additional installation requirements.
 
-Publish both the main runtime artifact and the development API classifiers for mod developers. The Fabric 26.2/26.3 pair publishes separate `dev-fabric_26.2` and `dev-fabric_26.3` classifiers despite sharing an implementation. Consumer configuration is documented in the [API installation guide](API.md#install-the-dependency).
+Publish both the main runtime artifact and the development API classifiers for mod developers. Each loader and game version gets its own classifier, including both versions of every shared adapter. Consumer configuration is documented in the [API installation guide](API.md#install-the-dependency).
 
 ## Shared logic and validation
 

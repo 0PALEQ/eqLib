@@ -17,6 +17,7 @@ parser.add_argument('--offline',action='store_true')
 args = parser.parse_args()
 
 from java_tools import jdk
+from project_paths import adapter_for
 
 report=ROOT/'build/matrix-results.json'
 results=json.loads(report.read_text()) if report.exists() else {}
@@ -38,8 +39,9 @@ def build(target):
     print('PASS' if result.returncode==0 else 'FAIL',target.name,flush=True)
     return target.name, {'exit_code':result.returncode,'log':str(log)}
 
+requested = {adapter_for(name) for name in (args.target or [])}
 targets=[target for target in sorted((ROOT/'versions').iterdir())
-         if (target/'build.gradle').exists() and (not args.target or target.name in args.target)]
+         if (target/'build.gradle').exists() and (not requested or target.name in requested)]
 if not targets:raise SystemExit('No matching targets')
 with ThreadPoolExecutor(max_workers=max(1,args.workers)) as pool:
     for future in as_completed([pool.submit(build,target) for target in targets]):

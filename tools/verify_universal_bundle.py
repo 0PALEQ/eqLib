@@ -6,14 +6,15 @@ import json
 import struct
 import tomllib
 import zipfile
-from project_paths import runtime_jar, mod_metadata
+from project_paths import SHARED_ADAPTERS, runtime_jar, mod_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {
     'fabric_1.20.1', 'fabric_1.21.1', 'fabric_1.21.11',
-    'fabric_26.1.2', 'fabric_26.2', 'fabric_26.3', 'fabric_26.4',
+    'fabric_26.1.2', 'fabric_26.2', 'fabric_26.3', 'fabric_26.4', 'fabric_26.4.1',
     'forge_1.16.5', 'forge_1.19.2', 'forge_1.20.1',
-    'neoforge_1.21.1', 'neoforge_1.21.11', 'neoforge_26.1.2', 'neoforge_26.2', 'neoforge_26.3', 'neoforge_26.4',
+    'neoforge_1.21.1', 'neoforge_1.21.11', 'neoforge_26.1.2', 'neoforge_26.2', 'neoforge_26.3',
+    'neoforge_26.4', 'neoforge_26.4.1',
 }
 
 
@@ -56,10 +57,17 @@ def verify():
                     names = set(adapter.namelist())
                     if target.startswith('fabric_'):
                         adapter_metadata = json.loads(adapter.read('fabric.mod.json'))
+                        if target in ('fabric_26.4', 'fabric_26.4.1'):
+                            require(set(adapter_metadata['depends']['minecraft']) == {'26.4', '26.4.1'},
+                                    'Wrong shared Fabric versions: ' + target)
                         fields = [('id', 'mod_id'), ('version', 'mod_version'), ('name', 'mod_name'), ('description', 'mod_description'), ('license', 'mod_license')]
                     else:
                         descriptor = 'META-INF/' + ('mods.toml' if target.startswith('forge_') else 'neoforge.mods.toml')
                         document = tomllib.loads(adapter.read(descriptor).decode())
+                        if target in ('neoforge_26.4', 'neoforge_26.4.1'):
+                            ranges = [dep['versionRange'] for dep in document['dependencies'][metadata['mod_id']]
+                                      if dep['modId'] == 'minecraft' and dep['type'] == 'required']
+                            require(ranges == ['[26.4,26.4.1]'], 'Wrong shared NeoForge versions: ' + target)
                         adapter_metadata = {**document['mods'][0], 'license': document['license']}
                         fields = [('modId', 'mod_id'), ('version', 'mod_version'), ('displayName', 'mod_name'), ('description', 'mod_description'), ('license', 'mod_license')]
                     for field, key in fields:
@@ -79,7 +87,13 @@ def verify():
             api = ROOT / 'build/api' / ('eqlib-' + target + '.jar')
             with zipfile.ZipFile(api) as development:
                 require('com/cookiecraftmods/eqlib/core/clock/ClockTime.class' in development.namelist(), 'Missing core in development API: ' + target)
-        require(index['fabric_26.2.prod'] == index['fabric_26.3.prod'], 'Compatible Fabric pair must share one payload')
+        for folder, targets in SHARED_ADAPTERS.items():
+            for mode in ('prod', 'dev'):
+                expected = f'META-INF/eqlib/adapters/{folder}-{mode}.jar'
+                require(all(index[f'{target}.{mode}'] == expected for target in targets),
+                        'Wrong shared adapter: ' + expected)
+            apis = {(ROOT / 'build/api' / f'eqlib-{target}.jar').read_bytes() for target in targets}
+            require(len(apis) == 1, 'Shared development APIs differ: ' + folder)
         for name in outer.namelist():
             if name.endswith('.class'):
                 release = class_version(outer.read(name))

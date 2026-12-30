@@ -19,6 +19,7 @@ For mod authors, start with [choosing an integration path](docs/API.md#choose-an
 | 26.2 | Fabric, NeoForge |
 | 26.3 | Fabric, NeoForge |
 | 26.4 | Fabric, NeoForge |
+| 26.4.1 | Fabric, NeoForge |
 
 Use a consumer mod built for your exact Minecraft version and loader. The universal library does not make a consumer mod compatible with other targets.
 

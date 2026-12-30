@@ -4,9 +4,9 @@ import argparse
 import hashlib
 import json
 from verify_universal_bundle import ROOT, TARGETS, verify
-from project_paths import runtime_jar
+from project_paths import adapter_for, runtime_jar
 
-MODERN_FABRIC_TESTS = ['fabric_26.2', 'fabric_26.3', 'fabric_26.4']
+MODERN_FABRIC_TESTS = ['fabric_26.2', 'fabric_26.3', 'fabric_26.4', 'fabric_26.4.1']
 
 
 def require(condition, message):
@@ -29,7 +29,7 @@ def record(consumer):
     for target in sorted(TARGETS):
         require(builds[target]['exit_code'] == 0, 'Consumer build failed: '+target)
         require(runtime[target]['exit_code'] == 0 and runtime[target]['sha256'] == checksum, 'Missing current-artifact server check: '+target)
-        internal = 'fabric_26.2-26.3' if target in ['fabric_26.2', 'fabric_26.3'] else target
+        internal = adapter_for(target)
         require(adapters[internal]['exit_code'] == 0, 'Internal adapter build failed: '+internal)
         log = Path(runtime[target]['log']).read_text(encoding='utf-8', errors='replace')
         marker = 'BACKPORT_SMOKE_PASSED' if target == 'forge_1.16.5' else 'UNIVERSAL_SERVER_PASSED' if target in MODERN_FABRIC_TESTS else 'PLACEMENT_UNLOAD_SHUTDOWN_PASSED'

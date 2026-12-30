@@ -9,7 +9,7 @@ import subprocess
 import zipfile
 from xml.sax.saxutils import escape
 from java_tools import jdk
-from project_paths import runtime_jar, mod_metadata
+from project_paths import SHARED_ADAPTERS, runtime_jar, mod_metadata
 
 ROOT=Path(__file__).resolve().parents[1]
 CACHE=Path.home()/'.gradle/caches/modules-2/files-2.1'
@@ -110,7 +110,7 @@ def assemble():
     for target in sorted((ROOT/'versions').iterdir()):
         if not (target/'build.gradle').exists():continue
         prod,dev=payloads(target)
-        names=[target.name] if target.name!='fabric_26.2-26.3' else ['fabric_26.2','fabric_26.3']
+        names=SHARED_ADAPTERS.get(target.name, (target.name,))
         for mode,data in [('prod',prod),('dev',dev)]:
             resource='META-INF/eqlib/adapters/'+target.name+'-'+mode+'.jar';entries[resource]=without_core(data)
             for name in names:index.append(name+'.'+mode+'='+resource)
@@ -154,9 +154,13 @@ def publish(output):
     repository=ROOT/'maven'/metadata['maven_group'].replace('.', '/')/artifact_name/version
     repository.mkdir(parents=True,exist_ok=True)
     (repository/(artifact_name+'-'+version+'.jar')).write_bytes(output.read_bytes())
-    for api in (ROOT/'build/api').glob('eqlib-*.jar'):
-        target=api.stem.removeprefix('eqlib-')
-        if target=='fabric_26.2-26.3':continue
+    # skip stale classifiers left over from earlier builds
+    with zipfile.ZipFile(output) as archive:
+        index=archive.read('META-INF/eqlib/adapters.properties').decode().splitlines()
+    for key in (line.split('=', 1)[0] for line in index):
+        if not key.endswith('.dev'):continue
+        target=key.removesuffix('.dev')
+        api=ROOT/'build/api'/('eqlib-'+target+'.jar')
         (repository/(artifact_name+'-'+version+'-dev-'+target+'.jar')).write_bytes(api.read_bytes())
     pom=f"""<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>{escape(metadata['maven_group'])}</groupId><artifactId>{escape(artifact_name)}</artifactId><version>{version}</version><name>{escape(metadata['mod_name'])}</name><description>{escape(metadata['mod_description'])}</description></project>"""
     (repository/(artifact_name+'-'+version+'.pom')).write_text(pom)

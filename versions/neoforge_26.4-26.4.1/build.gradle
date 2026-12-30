@@ -20,7 +20,7 @@ base {
 }
 
 tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {
-    archiveVersion = "${project.mod_version}-${project.loader_name}-${project.minecraft_version}"
+    archiveVersion = "${project.mod_version}-${project.loader_name}-${project.library_target}"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)

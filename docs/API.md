@@ -53,7 +53,9 @@ dependencies {
 }
 ```
 
-The main artifact is the same universal runtime on every supported target. Classifiers follow `dev-<loader>_<minecraft>`, for example `dev-forge_1.16.5` or `dev-neoforge_26.2`. Keep the API classifier compile-only. It uses the library adapter's named mappings; the supported development projects use Mojang mappings. An independently configured Yarn-mapped consumer must translate the compile API to its own mappings. Do not remap or reobfuscate the outer universal artifact. The shared Fabric 26.2/26.3 implementation is published as separate `dev-fabric_26.2` and `dev-fabric_26.3` classifiers; do not use `dev-fabric_26.2-26.3`.
+The main artifact is the same universal runtime on every supported target. Classifiers follow `dev-<loader>_<minecraft>`, for example `dev-forge_1.16.5` or `dev-neoforge_26.2`. Keep the API classifier compile-only. It uses the library adapter's named mappings. The supported development projects use Mojang mappings. An independently configured Yarn-mapped consumer must translate the compile API to its own mappings. Do not remap or reobfuscate the outer universal artifact.
+
+Use the exact game version in the classifier even when two versions share an adapter. Fabric 26.2 and 26.3 use `dev-fabric_26.2` and `dev-fabric_26.3`. Starting with eqlib 1.0.8, Minecraft 26.4.1 uses `dev-fabric_26.4.1` or `dev-neoforge_26.4.1`. Existing 26.4 classifiers keep their names.
 
 For **Fabric**, put the main artifact on the ordinary runtime class path; development mode is detected automatically. For **Forge/NeoForge**, copy the resolved main artifact into your development run's `mods/` directory before launch so early discovery can find its loader bridge. Use a Gradle `Copy` task and make the game run depend on it so the copy happens before the JVM starts. Set the JVM system property `eqlib.development=true` through those loader run configurations, for development runs only. Never copy the API classifier into `mods/`. Standalone Java verification programs can add the named API classifier to their own runtime class path; game runs must load only the universal runtime.
 

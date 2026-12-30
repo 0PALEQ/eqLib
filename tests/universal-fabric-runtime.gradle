@@ -1,4 +1,4 @@
-// Apply to a Modern Decorations Fabric 26.2, 26.3, or 26.4 build with -I.
+// use -I with Modern Decorations on Fabric 26.2, 26.3, 26.4 or 26.4.1
 gradle.projectsEvaluated {
     def consumer=gradle.rootProject
     if (consumer.findProperty('archives_base_name') == 'eqlib') return

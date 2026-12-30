@@ -6,6 +6,7 @@ Thumbs.db
 .gradle/
 
 **/gradle/wrapper/gradle-wrapper.jar
+!versions/*_26.4-26.4.1/gradle/wrapper/gradle-wrapper.jar
 
 # Gradle build folder
 build/
