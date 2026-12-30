@@ -14,6 +14,7 @@ Java examples use **Minecraft 1.21.1 Mojang mappings** unless a different target
 - [Integrate multicell furniture](#integrate-multicell-furniture)
 - [Enable precise placement](#enable-precise-placement)
 - [Add seating](#add-seating)
+- [Link switches to lights](#link-switches-to-lights)
 - [Older helper interactions](#older-helper-interactions)
 - [API reference](#api-reference)
 - [Neutral clock utilities](#neutral-clock-utilities)
@@ -29,6 +30,7 @@ Java examples use **Minecraft 1.21.1 Mojang mappings** unless a different target
 | Furniture extending outside its parent cell | Register an adapter and helper, implement `MulticellFurniture`, and add the [placement and removal hooks](#integrate-multicell-furniture). |
 | Shift-based precise placement | Register an adapter and helper, provide a parent block entity, and follow [precise placement](#enable-precise-placement). Implement `MulticellFurniture` if your ordinary shape methods clip geometry to the parent cell. |
 | Sittable furniture | Register an adapter, forward interaction to `SeatBlock.use`, and remove seats when the parent is removed. See [seating](#add-seating). |
+| Switches that control lamps across mods | Add blocks to the [shared light tags](#link-switches-to-lights). No furniture registration is required. |
 
 Registering a furniture package also enables shift-based precise placement for its blocks (except helper blocks). There is no separate seating-only or multicell-only opt-in flag. Every block in that package that players can place with a `BlockItem` therefore needs placement storage, even if you primarily want seating or ordinary multicell placement.
 
@@ -368,6 +370,45 @@ A sittable tag is **your mod's** tag: the library does not assume a universal `e
 ```
 
 `ExampleTags.SITTABLE` in the adapter example must be a block `TagKey` for `examplemod:sittable`. A tag alone does not wire the parent block's interaction handler.
+
+## Link switches to lights
+
+Starting with eqlib 1.0.7, mods and data packs can contribute to two shared **block tags**. The switch and the lamp can belong to different mods. Each mod can ship just the file for its own blocks. Keep the `eqlib` namespace and `replace: false` so contributions merge.
+
+On Minecraft 1.21 and newer, put the following files under `src/main/resources/`. Use `tags/blocks/` in place of `tags/block/` through 1.20.1.
+
+**`data/eqlib/tags/block/light_switches.json`**
+
+```json
+{"replace": false, "values": ["controls:wall_switch"]}
+```
+
+**`data/eqlib/tags/block/light_sources.json`**
+
+```json
+{"replace": false, "values": ["lighting:desk_lamp", "lighting:ceiling_lamp"]}
+```
+
+Replace the example IDs with your registered block IDs. Use one role per block. A switch can be a plain block. If it has `powered`, or otherwise `lit`, eqlib updates that property on the clicked switch. A source must expose the boolean `BlockStateProperties.LIT`. Make its light emission and models depend on that property. For example, configure the block with `.lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0)`. The library preserves other properties. Blocks that recalculate their own state from redstone may override the result.
+
+1. Empty both hands. Sneak and right-click a switch to select it for 60 seconds. Repeat on the same switch to cancel.
+2. Sneak and right-click a light in the same dimension. This adds a link, or removes it if the pair is already linked. Repeat both steps for each additional light or switch.
+3. Right-click a switch without sneaking. If any available linked light is off, all available lights turn on. Otherwise they turn off. Normal clicks on lamps keep their original behavior.
+
+The server saves links per dimension. Selections are temporary and separate for each player. Replacing a tagged endpoint clears its links. A click skips unloaded chunks and positions denied by the level's interaction check. Skipped lights retain their links and respond to a later click. No chunks are force-loaded.
+
+### Mods with early interaction handlers
+
+The hook runs during normal block interaction. If your loader callback consumes clicks earlier, let matching main-hand clicks reach the block before running your custom toggle. For a Fabric `UseBlockCallback` on 1.21.1, add this guard before your existing handler.
+
+```java
+if (hand == InteractionHand.MAIN_HAND &&
+        com.cookiecraftmods.eqlib.light.LightInteraction.handles(level.getBlockState(hit.getBlockPos()), player)) {
+    return InteractionResult.PASS;
+}
+```
+
+In a Forge or NeoForge event handler, return without cancelling the matching event. Mods with ordinary block interaction need only the tags and the lamp state.
 
 ## Older helper interactions
 

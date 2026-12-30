@@ -194,6 +194,77 @@
         "fabric_26.4",
         "neoforge_26.4"
       ]
+    },
+    {
+      "java": "shared/code/compatible/light-named",
+      "targets": [
+        "fabric_1.20.1",
+        "fabric_1.21.1",
+        "fabric_1.21.11",
+        "fabric_26.1.2",
+        "fabric_26.2-26.3",
+        "fabric_26.4",
+        "forge_1.19.2",
+        "forge_1.20.1",
+        "neoforge_1.21.1",
+        "neoforge_1.21.11",
+        "neoforge_26.1.2",
+        "neoforge_26.2",
+        "neoforge_26.3",
+        "neoforge_26.4"
+      ]
+    },
+    {
+      "java": "shared/code/compatible/light-1.21-plus",
+      "targets": [
+        "fabric_1.21.1",
+        "fabric_1.21.11",
+        "fabric_26.1.2",
+        "fabric_26.2-26.3",
+        "fabric_26.4",
+        "neoforge_1.21.1",
+        "neoforge_1.21.11",
+        "neoforge_26.1.2",
+        "neoforge_26.2",
+        "neoforge_26.3",
+        "neoforge_26.4"
+      ]
+    },
+    {
+      "java": "shared/code/compatible/light-through-1.21.1",
+      "targets": [
+        "fabric_1.20.1",
+        "fabric_1.21.1",
+        "forge_1.19.2",
+        "forge_1.20.1",
+        "neoforge_1.21.1"
+      ]
+    },
+    {
+      "java": "shared/code/compatible/light-1.21.11-plus",
+      "targets": [
+        "fabric_1.21.11",
+        "fabric_26.1.2",
+        "fabric_26.2-26.3",
+        "fabric_26.4",
+        "neoforge_1.21.11",
+        "neoforge_26.1.2",
+        "neoforge_26.2",
+        "neoforge_26.3",
+        "neoforge_26.4"
+      ]
+    },
+    {
+      "java": "shared/code/compatible/light-26",
+      "targets": [
+        "fabric_26.1.2",
+        "fabric_26.2-26.3",
+        "fabric_26.4",
+        "neoforge_26.1.2",
+        "neoforge_26.2",
+        "neoforge_26.3",
+        "neoforge_26.4"
+      ]
     }
   ]
 }

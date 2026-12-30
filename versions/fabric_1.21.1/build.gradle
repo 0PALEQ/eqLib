@@ -27,8 +27,27 @@ repositories {
     // Loom supplies the Minecraft and Fabric repositories.
 }
 
+sourceSets {
+    lightTest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+tasks.named('check') { dependsOn tasks.named('lightTestClasses') }
+
 loom {
+    mods {
+        eqlib { sourceSet sourceSets.main }
+        eqlib_light_test { sourceSet sourceSets.lightTest }
+    }
     runs {
+        lightTest {
+            server()
+            source sourceSets.lightTest
+            runDir 'build/light-test'
+            vmArg '-Dfabric-api.gametest'
+            vmArg '-Dfabric-api.gametest.report-file=reports/light-test.xml'
+        }
         client {
             client()
             name = 'opaleqs Library Client'

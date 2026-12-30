@@ -49,6 +49,14 @@ Publish both the main runtime artifact and the development API classifiers for m
 
 Before releasing the library, validate a consumer test mod in a client and a dedicated server for every supported target. Test normal and precise placement, blocked cells, helper interactions and removal, seating and dismount cleanup, and saved offsets after world reload and chunk unload. Check both valid and blocked placement previews on the client. See the [API validation checklist](API.md#validation-checklist) for details.
 
-The fixtures under `tests/` support integration testing but require a consumer test project with matching block registrations and run configuration; they are not standalone tests for an arbitrary mod. Generated logs and result markers belong under ignored `build/` directories.
+Run the standalone light binding regression and Fabric 1.21.1 GameTest from the checkout root with JDK 21.
+
+```powershell
+javac --release 8 -d build/light-test shared/core/com/cookiecraftmods/eqlib/core/light/LightBindings.java tests/light/LightBindingsTest.java
+java -cp build/light-test LightBindingsTest
+versions\fabric_1.21.1\gradlew.bat -p versions/fabric_1.21.1 runLightTest
+```
+
+The GameTest supplies tags from a separate test mod and checks block interactions, a disk round trip, and removal. Its fixture tags stay out of the release. The fixtures under `tests/universal26/` require a consumer test project with matching block registrations and run configuration. Generated logs and result markers belong under ignored `build/` directories.
 
 `tools/record_universal_validation.py --consumer "<consumer-checkout>"` records evidence for the current artifact in `dist/universal-validation.json`. It requires the specific build reports, runtime markers, and client results expected by that script. Use it only with a test project implementing that report layout; it does not run the tests itself.

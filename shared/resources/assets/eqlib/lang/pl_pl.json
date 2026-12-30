@@ -1,0 +1,10 @@
+{
+  "eqlib.light.selected": "Kucnij i kliknij lampę pustą ręką, aby ją połączyć lub odłączyć",
+  "eqlib.light.cancelled": "Anulowano wybór włącznika",
+  "eqlib.light.select_first": "Najpierw wybierz włącznik",
+  "eqlib.light.linked": "Połączono lampę",
+  "eqlib.light.unlinked": "Odłączono lampę",
+  "eqlib.light.invalid": "Ta lampa wymaga właściwości lit",
+  "eqlib.light.unavailable": "Włącznik lub lampa są niedostępne",
+  "eqlib.light.unbound": "Brak połączonych lamp. Kucnij i kliknij włącznik, aby go wybrać."
+}

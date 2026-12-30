@@ -1,0 +1,10 @@
+{
+  "eqlib.light.selected": "Sneak and use a light with an empty hand to link or unlink it",
+  "eqlib.light.cancelled": "Switch selection cancelled",
+  "eqlib.light.select_first": "Select a switch first",
+  "eqlib.light.linked": "Light linked",
+  "eqlib.light.unlinked": "Light unlinked",
+  "eqlib.light.invalid": "This light needs a lit property",
+  "eqlib.light.unavailable": "Switch or light unavailable",
+  "eqlib.light.unbound": "No lights linked. Sneak and use the switch to select it."
+}

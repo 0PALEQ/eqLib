@@ -102,6 +102,10 @@ def assemble():
     entries['META-INF/eqlib/core.jar']=core
     entries['LICENSE.txt']=(ROOT/'LICENSE.txt').read_bytes()
     entries['icon.png']=(ROOT/'shared/resources/icon.png').read_bytes()
+    # Fabric looks for translations before the adapter loads
+    for path in (ROOT/'shared/resources/assets').rglob('*'):
+        if path.is_file():
+            entries[path.relative_to(ROOT/'shared/resources').as_posix()]=path.read_bytes()
     index=[];games=set();targets=[]
     for target in sorted((ROOT/'versions').iterdir()):
         if not (target/'build.gradle').exists():continue

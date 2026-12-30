@@ -4,6 +4,8 @@
   "package": "com.cookiecraftmods.eqlib.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "LightUseMixin",
+    "LightRemovalMixin",
     "FurnitureChunkLoadMixin",
     "PixelPlacementOffsetMixin",
     "PlacementEntityMixin",

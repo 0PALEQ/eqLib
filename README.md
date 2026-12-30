@@ -1,6 +1,6 @@
 # opaleq's Library (`eqlib`)
 
-Shared precise placement, helper-block footprints, seating, and clock utilities for Minecraft mods. Install `dist/eqlib-<mod_version>.jar` on both client and server. The same runtime file selects the adapter for the supported Minecraft version and loader.
+Shared precise placement, helper-block footprints, seating, [light switch bindings](docs/API.md#link-switches-to-lights), and clock utilities for Minecraft mods. Install `dist/eqlib-<mod_version>.jar` on both client and server. The same runtime file selects the adapter for the supported Minecraft version and loader.
 
 Using eqlib in your mod? See the [API guide](docs/API.md) for dependency setup and feature integration. Developing or maintaining eqlib itself? See the [universal JAR maintainer guide](docs/UNIVERSAL.md) for architecture, building, publishing, and release validation.
 

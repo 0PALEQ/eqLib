@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "eqlib_light_test",
+  "version": "1.0.0",
+  "entrypoints": {
+    "fabric-gametest": ["com.cookiecraftmods.eqlib.light.LightScenarios"]
+  }
+}

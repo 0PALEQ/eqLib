@@ -34,12 +34,17 @@ def verify():
         index = dict(line.split('=', 1) for line in outer.read('META-INF/eqlib/adapters.properties').decode().splitlines() if line)
         require(set(index) == {t + '.' + m for t in TARGETS for m in ['prod', 'dev']}, 'Unexpected adapter matrix')
         fabric = json.loads(outer.read('fabric.mod.json'))
+        languages = {'assets/eqlib/lang/en_us.json', 'assets/eqlib/lang/pl_pl.json'}
+        require(languages.issubset(outer.namelist()), 'Missing Fabric light messages')
+        require(json.loads(outer.read('assets/eqlib/lang/en_us.json')).keys() ==
+                json.loads(outer.read('assets/eqlib/lang/pl_pl.json')).keys(), 'Light translations differ in coverage')
         require(set(fabric['depends']['minecraft']) == {t.split('_', 1)[1] for t in TARGETS if t.startswith('fabric_')}, 'Wrong Fabric support range')
         metadata = mod_metadata()
         for field, key in [('id', 'mod_id'), ('version', 'mod_version'), ('name', 'mod_name'), ('description', 'mod_description'), ('license', 'mod_license')]:
             require(fabric[field] == metadata[key], 'Wrong universal metadata: ' + field)
         with zipfile.ZipFile(io.BytesIO(outer.read('META-INF/eqlib/core.jar'))) as core:
             require(core.namelist(), 'Empty neutral core')
+            require('com/cookiecraftmods/eqlib/core/light/LightBindings.class' in core.namelist(), 'Missing light bindings')
             for name in core.namelist():
                 require(name.startswith('com/cookiecraftmods/eqlib/core/') and name.endswith('.class'), 'Unexpected neutral-core entry: ' + name)
                 require(class_version(core.read(name)) == 52, 'Neutral core must run on Java 8')
@@ -62,6 +67,10 @@ def verify():
                     require('com/cookiecraftmods/eqlib/api/FurnitureApi.class' in names, 'Missing public API: ' + target)
                     require(not any(n.startswith('com/cookiecraftmods/eqlib/core/') for n in names), 'Duplicated core: ' + target)
                     config = json.loads(adapter.read('eqlib.mixins.json'))
+                    require({'LightUseMixin', 'LightRemovalMixin'}.issubset(config['mixins']), 'Missing light hooks: ' + target)
+                    require(languages.issubset(names), 'Missing adapter light messages: ' + target)
+                    require(not any(n.endswith('/LightScenarios.class') or n.startswith('data/eqlib/tags/block/light_')
+                                    for n in names), 'Light test fixture in release: ' + target)
                     for mixin in config['mixins'] + config['client']:
                         require(config['package'].replace('.', '/') + '/' + mixin + '.class' in names, 'Missing mixin: ' + target + ':' + mixin)
                     for name in names:

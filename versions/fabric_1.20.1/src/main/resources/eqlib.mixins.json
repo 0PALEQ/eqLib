@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "eqlib.refmap.json",
   "mixins": [
+    "LightUseMixin",
+    "LightRemovalMixin",
     "FurnitureChunkLoadMixin",
     "PixelPlacementOffsetMixin",
     "PlacementEntityMixin",
